@@ -105,7 +105,7 @@ function canSee(eyes, point, range, walls) {
 // The corners of the area someone can see, for drawing it. Uses the same wall check as
 // canSee, so what you see on screen is what they really see.
 function viewOutline(eyes, range, walls) {
-    const RAYS = 16;
+    const RAYS = 64; // With fewer, the view visibly cuts across the corners of walls
     const widest = Math.atan(VIEW_SPREAD);
     const outline = [{ x: eyes.x, y: eyes.y }];
     for (let i = 0; i <= RAYS; i++) {
