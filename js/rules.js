@@ -21,16 +21,25 @@ const REST_SPEED = 2;
 // Decides what happens when the player touches a target. Both need an x and a facing.
 //   'kill'    - you came up behind them
 //   'caught'  - you ran into them face to face
-//   'miss'    - you are walking the same way but in front of them
-//   'nothing' - you bumped into each other back to back, so nobody saw anything
+//   'nothing' - anything else, like bumping into each other back to back
 function contactResult(player, target) {
     // Multiplying by the direction lets one check work for both left and right.
     const playerIsBehind = (target.x - player.x) * target.facing >= 0;
     const sameWay = player.facing === target.facing;
-    if (playerIsBehind) {
-        return sameWay ? 'kill' : 'nothing';
+    if (playerIsBehind && sameWay) {
+        return 'kill';
     }
-    return sameWay ? 'miss' : 'caught';
+    if (!playerIsBehind && !sameWay) {
+        return 'caught';
+    }
+    return 'nothing';
+}
+
+// Losing this many times in a row earns you an insult.
+const INSULT_LOSSES = 3;
+
+function deservesInsult(lossesInARow) {
+    return lossesInARow >= INSULT_LOSSES;
 }
 
 // Which way someone patrolling between two points should face now.

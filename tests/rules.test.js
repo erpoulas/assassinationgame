@@ -23,9 +23,9 @@ const tests = {
         expectEqual(contactResult({ x: 120, facing: RIGHT }, { x: 100, facing: LEFT }), 'nothing');
     },
 
-    'being in front of someone walking the same way is a miss': () => {
-        expectEqual(contactResult({ x: 120, facing: RIGHT }, { x: 100, facing: RIGHT }), 'miss');
-        expectEqual(contactResult({ x: 100, facing: LEFT }, { x: 120, facing: LEFT }), 'miss');
+    'being in front of someone walking the same way does nothing': () => {
+        expectEqual(contactResult({ x: 120, facing: RIGHT }, { x: 100, facing: RIGHT }), 'nothing');
+        expectEqual(contactResult({ x: 100, facing: LEFT }, { x: 120, facing: LEFT }), 'nothing');
     },
 
     'a patrol turns around at each end': () => {
@@ -46,6 +46,12 @@ const tests = {
 
     'the jump off the ground is stronger than the one in the air': () =>
         expectEqual(jumpSpeed(true) > jumpSpeed(false), true),
+
+    'you only get insulted from the third loss in a row': () => {
+        expectEqual(deservesInsult(2), false);
+        expectEqual(deservesInsult(3), true);
+        expectEqual(deservesInsult(4), true);
+    },
 
     'someone sees what is in front of them but not behind': () => {
         expectEqual(canSee({ x: 100, y: 100, facing: RIGHT }, { x: 150, y: 100 }, 200, []), true);

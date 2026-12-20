@@ -14,6 +14,9 @@ const nextLevelButton = document.getElementById('next_level_btn');
 const touchButtons = document.getElementById('touch');
 
 class LevelScene extends Phaser.Scene {
+    // Set once when the page loads, so it carries over when the level restarts.
+    lossesInARow = 0;
+
     // Runs first, every time the level starts or restarts.
     init(data) {
         this.levelNumber = data.levelNumber || 0;
@@ -45,7 +48,6 @@ class LevelScene extends Phaser.Scene {
         this.player = new Player(this, level.playerStart.x, level.playerStart.y);
         this.walls = platforms.getChildren().map((platform) => platform.body); // What blocks the view
         this.targets = level.targets.map((target) => new Target(this, target));
-        this.message = this.add.text(16, 16, '', { fontSize: '32px', fill: '#000' });
 
         // These are set up once here. Phaser then checks them every frame by itself.
         this.physics.add.collider(this.player, platforms);
@@ -113,8 +115,6 @@ class LevelScene extends Phaser.Scene {
         const result = contactResult(player, target);
         if (result === 'caught') {
             this.lose();
-        } else if (result === 'miss') {
-            this.message.setText('ur ass kid');
         } else if (result === 'kill') {
             this.killTarget(target);
         }
@@ -131,6 +131,7 @@ class LevelScene extends Phaser.Scene {
 
     win() {
         this.endLevel();
+        this.lossesInARow = 0;
         this.showDrawing('youWin');
         const hasNextLevel = this.levelNumber + 1 < LEVELS.length;
         (hasNextLevel ? nextLevelButton : restartButton).hidden = false;
@@ -141,6 +142,11 @@ class LevelScene extends Phaser.Scene {
         this.player.setVisible(false);
         this.showDrawing('youLose');
         this.showDrawing('playAgain');
+        this.lossesInARow++;
+        if (deservesInsult(this.lossesInARow)) {
+            this.add.text(GAME_WIDTH / 2, GAME_HEIGHT - 30, 'ur ass kid', { fontSize: '40px', fill: '#fff' })
+                .setOrigin(0.5).setDepth(SIGN_DEPTH);
+        }
         restartButton.hidden = false;
         // The drawing says "Click to play again", so clicking anywhere on the game works too.
         this.input.once('pointerdown', () => this.startLevel(this.levelNumber));
