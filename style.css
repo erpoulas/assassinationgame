@@ -1,0 +1,35 @@
+body {
+    margin: 0;
+    height: 100vh;
+    height: 100dvh; /* Follows the phone's address bar as it hides; older browsers use 100vh */
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    background: #786ba8; /* Same as the top of the sky picture */
+}
+
+h1 {
+    margin: 0;
+    padding: 8px;
+    font-size: clamp(18px, 4vh, 32px);
+}
+
+/* Takes all the space left between the title and the buttons. Phaser fits the game inside it. */
+#game {
+    flex: 1;
+    min-height: 0;
+}
+
+/* Always the same height, so the game doesn't change size when a button appears */
+#buttons {
+    height: 64px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+button {
+    min-height: 44px; /* Big enough to tap comfortably */
+    padding: 0 24px;
+    font-size: 20px;
+}

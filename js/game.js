@@ -147,9 +147,14 @@ class LevelScene extends Phaser.Scene {
 
 const game = new Phaser.Game({
     type: Phaser.AUTO,
-    parent: 'game',
-    width: GAME_WIDTH,
-    height: GAME_HEIGHT,
+    // FIT shrinks or grows the whole game to fill its box without stretching the picture.
+    scale: {
+        parent: 'game',
+        width: GAME_WIDTH,
+        height: GAME_HEIGHT,
+        mode: Phaser.Scale.FIT,
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+    },
     physics: { default: 'arcade' },
     scene: LevelScene,
 });
