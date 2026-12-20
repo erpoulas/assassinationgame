@@ -88,7 +88,7 @@ class LevelScene extends Phaser.Scene {
             return;
         }
         const seconds = delta / 1000;
-        this.player.update();
+        this.player.update(seconds);
         for (const target of this.targets) {
             target.update(seconds, this.player, this.walls);
         }

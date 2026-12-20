@@ -62,14 +62,17 @@ class Player extends Character {
         super(scene, x, y, 'player');
         this.setGravityY(4000); // Gravity is per character, so the targets don't fall
         this.speed = 400;
+        this.sprintSpeed = 560;
         this.jumpsUsed = 0;
+        this.sprint = { used: 0, tired: false, sprinting: false };
+        this.sprintBar = scene.add.graphics().setDepth(SIGN_DEPTH);
 
         this.arrows = scene.input.keyboard.createCursorKeys();
         this.letters = scene.input.keyboard.addKeys('A, D');
         this.arrows.space.on('down', this.jump, this);
     }
 
-    update() {
+    update(seconds) {
         // The speed check matters: right after a jump the body can still count as touching
         // the ground for a moment, and resetting then would give away an extra jump.
         if (this.body.touching.down && this.body.velocity.y >= 0) {
@@ -78,14 +81,32 @@ class Player extends Character {
 
         const left = this.arrows.left.isDown || this.letters.A.isDown;
         const right = this.arrows.right.isDown || this.letters.D.isDown;
+        // Standing still with Shift held shouldn't use up any sprint
+        this.sprint = nextSprint(this.sprint, this.arrows.shift.isDown && (left || right), seconds);
+        const speed = this.sprint.sprinting ? this.sprintSpeed : this.speed;
 
         if (left) {
-            this.walk(LEFT, this.speed);
+            this.walk(LEFT, speed);
         } else if (right) {
-            this.walk(RIGHT, this.speed);
+            this.walk(RIGHT, speed);
         } else {
             this.stand();
         }
+        this.drawSprintBar();
+    }
+
+    // A small bar over your head showing the sprint you have left. Hidden while it is full.
+    drawSprintBar() {
+        this.sprintBar.clear();
+        if (this.sprint.used === 0) {
+            return;
+        }
+        const width = 40;
+        const x = this.x - width / 2;
+        const y = this.y - this.displayHeight / 2 - 14;
+        const left = 1 - this.sprint.used / SPRINT_SECONDS;
+        this.sprintBar.fillStyle(0x000000, 0.5).fillRect(x, y, width, 6);
+        this.sprintBar.fillStyle(this.sprint.tired ? ALARMED_COLOR : 0xffffff).fillRect(x, y, width * left, 6);
     }
 
     jump() {
