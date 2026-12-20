@@ -37,6 +37,7 @@ class LevelScene extends Phaser.Scene {
 
         const platforms = this.createPlatforms(level.platforms);
         this.player = new Player(this, level.playerStart.x, level.playerStart.y);
+        this.walls = platforms.getChildren().map((platform) => platform.body); // What blocks the view
         this.targets = level.targets.map((target) => new Target(this, target));
         this.message = this.add.text(16, 16, '', { fontSize: '32px', fill: '#000' });
 
@@ -81,15 +82,18 @@ class LevelScene extends Phaser.Scene {
         this.scene.restart({ levelNumber });
     }
 
-    update() {
+    // Phaser passes the time since the last frame in milliseconds.
+    update(time, delta) {
         if (this.isOver) {
             return;
         }
+        const seconds = delta / 1000;
         this.player.update();
         for (const target of this.targets) {
-            target.update();
+            target.update(seconds, this.player, this.walls);
         }
-        if (this.player.y > FALL_LIMIT) {
+        const spotted = this.targets.some((target) => target.hasSpottedPlayer());
+        if (spotted || this.player.y > FALL_LIMIT) {
             this.lose();
         }
     }
@@ -104,14 +108,14 @@ class LevelScene extends Phaser.Scene {
             this.lose();
         } else if (result === 'miss') {
             this.message.setText('ur ass kid');
-        } else {
-            this.removeTarget(target);
+        } else if (result === 'kill') {
+            this.killTarget(target);
         }
     }
 
-    removeTarget(target) {
+    killTarget(target) {
         this.targets.splice(this.targets.indexOf(target), 1);
-        target.destroy();
+        target.die();
         if (this.targets.length === 0) {
             this.win();
         }
@@ -126,6 +130,7 @@ class LevelScene extends Phaser.Scene {
 
     lose() {
         this.endLevel();
+        this.player.setVisible(false);
         this.showDrawing('youLose');
         this.showDrawing('playAgain');
         restartButton.hidden = false;
@@ -137,11 +142,11 @@ class LevelScene extends Phaser.Scene {
         this.isOver = true;
         this.physics.pause();
         this.targets.forEach((target) => target.stop());
-        this.player.setVisible(false);
+        this.player.stop();
     }
 
     showDrawing(key) {
-        this.add.image(GAME_WIDTH / 2 + DRAWING_SHIFT, GAME_HEIGHT / 2, key);
+        this.add.image(GAME_WIDTH / 2 + DRAWING_SHIFT, GAME_HEIGHT / 2, key).setDepth(SIGN_DEPTH);
     }
 }
 

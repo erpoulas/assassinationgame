@@ -10,13 +10,29 @@ const LOOKS = {
     greenCivilian: 'greenCivilianWalkRight',
 };
 
-// What the player and the targets have in common: a body, a direction and a walk.
+// How far each kind of target can see. Police are the sharp ones.
+const SIGHT_RANGE = {
+    police: 260,
+    redCivilian: 190,
+    greenCivilian: 190,
+};
+
+const CALM_COLOR = 0xfff3a0;
+const ALARMED_COLOR = 0xff4040;
+
+// What gets drawn on top of what. The level itself is at 0.
+const VIEW_DEPTH = 1;
+const CHARACTER_DEPTH = 2;
+const SIGN_DEPTH = 3;
+
+// What the player and the targets have in common: a body, a direction, eyes and a walk.
 class Character extends Phaser.Physics.Arcade.Sprite {
     constructor(scene, x, y, look) {
         super(scene, x, y, 'characters', LOOKS[look] + '00');
         scene.add.existing(this);
         scene.physics.add.existing(this);
         this.setScale(CHARACTER_SCALE);
+        this.setDepth(CHARACTER_DEPTH);
         this.look = look;
         this.facing = RIGHT;
     }
@@ -26,6 +42,11 @@ class Character extends Phaser.Physics.Arcade.Sprite {
         this.setVelocityX(speed * facing);
         this.setFlipX(facing === LEFT); // The art is drawn facing right
         this.play(this.look, true);
+    }
+
+    // Where this character looks from, and which way.
+    eyes() {
+        return { x: this.x, y: this.y - this.displayHeight * 0.35, facing: this.facing };
     }
 
     stand() {
@@ -55,9 +76,12 @@ class Player extends Character {
             this.jumpsUsed = 0;
         }
 
-        if (this.arrows.left.isDown || this.letters.A.isDown) {
+        const left = this.arrows.left.isDown || this.letters.A.isDown;
+        const right = this.arrows.right.isDown || this.letters.D.isDown;
+
+        if (left) {
             this.walk(LEFT, this.speed);
-        } else if (this.arrows.right.isDown || this.letters.D.isDown) {
+        } else if (right) {
             this.walk(RIGHT, this.speed);
         } else {
             this.stand();
@@ -73,16 +97,59 @@ class Player extends Character {
     }
 }
 
-// Someone to sneak up on. Walks back and forth between two points.
+// Someone to sneak up on. Walks back and forth between two points, watching what's ahead.
 class Target extends Character {
     constructor(scene, { look, y, left, right, speed }) {
         super(scene, left, y, look);
         this.left = left;
         this.right = right;
         this.speed = speed;
+        this.range = SIGHT_RANGE[look];
+        this.alert = 0; // 0 is calm and 1 means they spotted you
+        this.view = scene.add.graphics().setDepth(VIEW_DEPTH);
+        this.warning = scene.add.text(0, 0, '!', { fontSize: '40px', fontStyle: 'bold', fill: '#ff4040' })
+            .setOrigin(0.5, 1).setDepth(SIGN_DEPTH).setVisible(false);
     }
 
-    update() {
-        this.walk(patrolFacing(this.x, this.left, this.right, this.facing), this.speed);
+    update(seconds, player, walls) {
+        this.alert = nextAlert(this.alert, this.sees(player, walls), seconds);
+        if (this.alert > 0) {
+            this.stand(); // Stop and stare until they calm down
+        } else {
+            this.walk(patrolFacing(this.x, this.left, this.right, this.facing), this.speed);
+        }
+        this.drawView(walls);
+        this.warning.setPosition(this.x, this.y - this.displayHeight / 2).setVisible(this.alert > 0);
+    }
+
+    // Seeing either the head or the middle of the player is enough.
+    sees(player, walls) {
+        const points = [player.eyes(), { x: player.x, y: player.y }];
+        return points.some((point) => canSee(this.eyes(), point, this.range, walls));
+    }
+
+    hasSpottedPlayer() {
+        return this.alert === 1;
+    }
+
+    drawView(walls) {
+        const color = this.alert > 0 ? ALARMED_COLOR : CALM_COLOR;
+        this.view.clear().fillStyle(color, 0.3).fillPoints(viewOutline(this.eyes(), this.range, walls), true);
+    }
+
+    // Falls over, fades out, then is removed.
+    die() {
+        this.disableBody(); // So nothing can touch them while they fall
+        this.stop();
+        this.view.destroy();
+        this.warning.destroy();
+        this.scene.tweens.add({
+            targets: this,
+            angle: 90 * this.facing,
+            y: this.y + this.displayHeight / 3,
+            alpha: 0,
+            duration: 500,
+            onComplete: () => this.destroy(),
+        });
     }
 }
