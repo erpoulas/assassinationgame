@@ -2,6 +2,7 @@
 //
 // platforms: x and y are the middle of the block. The platform picture is 500 x 64,
 //            and scaleX / scaleY stretch it to the size we need.
+//            They are invisible, so the level's picture has to be drawn to match them.
 // targets:   look is a key in LOOKS (characters.js). They walk between left and right.
 const LEVELS = [
     {

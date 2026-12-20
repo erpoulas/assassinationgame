@@ -74,7 +74,8 @@ class LevelScene extends Phaser.Scene {
     createPlatforms(blocks) {
         const platforms = this.physics.add.staticGroup();
         for (const { x, y, scaleX, scaleY } of blocks) {
-            platforms.create(x, y, 'platform').setScale(scaleX, scaleY).refreshBody();
+            // Invisible but still solid: the level picture already shows the buildings
+            platforms.create(x, y, 'platform').setVisible(false).setScale(scaleX, scaleY).refreshBody();
         }
         return platforms;
     }
