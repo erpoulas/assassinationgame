@@ -1,0 +1,155 @@
+// Sets up Phaser and runs a level: builds it, then watches for a win or a loss.
+
+const GAME_WIDTH = 1926;
+const GAME_HEIGHT = 606;
+
+// Falling below this height counts as falling off the buildings.
+const FALL_LIMIT = 565.5;
+
+// The writing in the hand-drawn pictures is left of the middle, so shift it over to center it.
+const DRAWING_SHIFT = 363;
+
+const restartButton = document.getElementById('restart_game_btn');
+const nextLevelButton = document.getElementById('next_level_btn');
+
+class LevelScene extends Phaser.Scene {
+    // Runs first, every time the level starts or restarts.
+    init(data) {
+        this.levelNumber = data.levelNumber || 0;
+        this.isOver = false;
+    }
+
+    preload() {
+        this.load.image('sky', 'assets/background.png');
+        this.load.image('platform', 'assets/platform.png');
+        this.load.image('level1', 'assets/level1.png');
+        this.load.atlas('characters', 'assets/texture.png', 'assets/texture.json');
+        this.load.image('youLose', 'assets/loser.png');
+        this.load.image('youWin', 'assets/winner.png');
+        this.load.image('playAgain', 'assets/playagain.png');
+    }
+
+    create() {
+        const level = LEVELS[this.levelNumber];
+        this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'sky').setScale(3);
+        this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, level.picture);
+        this.createWalks();
+
+        const platforms = this.createPlatforms(level.platforms);
+        this.player = new Player(this, level.playerStart.x, level.playerStart.y);
+        this.targets = level.targets.map((target) => new Target(this, target));
+        this.message = this.add.text(16, 16, '', { fontSize: '32px', fill: '#000' });
+
+        // These are set up once here. Phaser then checks them every frame by itself.
+        this.physics.add.collider(this.player, platforms);
+        this.physics.add.overlap(this.player, this.targets, this.touchTarget, null, this);
+
+        this.setUpButtons();
+    }
+
+    // One walking animation per look, named after the look.
+    createWalks() {
+        for (const [look, prefix] of Object.entries(LOOKS)) {
+            if (this.anims.exists(look)) {
+                continue; // Animations are kept when the level restarts
+            }
+            this.anims.create({
+                key: look,
+                frames: this.anims.generateFrameNames('characters', { prefix, start: 0, end: 3, zeroPad: 2 }),
+                frameRate: 9,
+                repeat: -1,
+            });
+        }
+    }
+
+    createPlatforms(blocks) {
+        const platforms = this.physics.add.staticGroup();
+        for (const { x, y, scaleX, scaleY } of blocks) {
+            platforms.create(x, y, 'platform').setScale(scaleX, scaleY).refreshBody();
+        }
+        return platforms;
+    }
+
+    setUpButtons() {
+        restartButton.hidden = true;
+        nextLevelButton.hidden = true;
+        restartButton.onclick = () => this.startLevel(this.levelNumber);
+        nextLevelButton.onclick = () => this.startLevel(this.levelNumber + 1);
+    }
+
+    startLevel(levelNumber) {
+        this.scene.restart({ levelNumber });
+    }
+
+    update() {
+        if (this.isOver) {
+            return;
+        }
+        this.player.update();
+        for (const target of this.targets) {
+            target.update();
+        }
+        if (this.player.y > FALL_LIMIT) {
+            this.lose();
+        }
+    }
+
+    // Phaser calls this on every frame that the player is touching a target.
+    touchTarget(player, target) {
+        if (this.isOver) {
+            return;
+        }
+        const result = contactResult(player, target);
+        if (result === 'caught') {
+            this.lose();
+        } else if (result === 'miss') {
+            this.message.setText('ur ass kid');
+        } else {
+            this.removeTarget(target);
+        }
+    }
+
+    removeTarget(target) {
+        this.targets.splice(this.targets.indexOf(target), 1);
+        target.destroy();
+        if (this.targets.length === 0) {
+            this.win();
+        }
+    }
+
+    win() {
+        this.endLevel();
+        this.showDrawing('youWin');
+        const hasNextLevel = this.levelNumber + 1 < LEVELS.length;
+        (hasNextLevel ? nextLevelButton : restartButton).hidden = false;
+    }
+
+    lose() {
+        this.endLevel();
+        this.showDrawing('youLose');
+        this.showDrawing('playAgain');
+        restartButton.hidden = false;
+        // The drawing says "Click to play again", so clicking anywhere on the game works too.
+        this.input.once('pointerdown', () => this.startLevel(this.levelNumber));
+    }
+
+    endLevel() {
+        this.isOver = true;
+        this.physics.pause();
+        this.targets.forEach((target) => target.stop());
+        this.player.setVisible(false);
+    }
+
+    showDrawing(key) {
+        this.add.image(GAME_WIDTH / 2 + DRAWING_SHIFT, GAME_HEIGHT / 2, key);
+    }
+}
+
+const game = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: 'game',
+    width: GAME_WIDTH,
+    height: GAME_HEIGHT,
+    physics: { default: 'arcade' },
+    scene: LevelScene,
+});
