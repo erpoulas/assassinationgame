@@ -24,6 +24,7 @@ class LevelScene extends Phaser.Scene {
         this.load.image('platform', 'assets/platform.png');
         this.load.image('level1', 'assets/level1.png');
         this.load.atlas('characters', 'assets/texture.png', 'assets/texture.json');
+        this.load.image('knife', 'assets/knife.png');
         this.load.image('youLose', 'assets/loser.png');
         this.load.image('youWin', 'assets/winner.png');
         this.load.image('playAgain', 'assets/playagain.png');
@@ -115,6 +116,7 @@ class LevelScene extends Phaser.Scene {
 
     killTarget(target) {
         this.targets.splice(this.targets.indexOf(target), 1);
+        this.player.stab();
         target.die();
         if (this.targets.length === 0) {
             this.win();

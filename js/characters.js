@@ -66,6 +66,7 @@ class Player extends Character {
         this.jumpsUsed = 0;
         this.sprint = { used: 0, tired: false, sprinting: false };
         this.sprintBar = scene.add.graphics().setDepth(SIGN_DEPTH);
+        this.knife = scene.add.image(0, 0, 'knife').setScale(2).setDepth(SIGN_DEPTH).setVisible(false);
 
         this.arrows = scene.input.keyboard.createCursorKeys();
         this.letters = scene.input.keyboard.addKeys('A, D');
@@ -107,6 +108,19 @@ class Player extends Character {
         const left = 1 - this.sprint.used / SPRINT_SECONDS;
         this.sprintBar.fillStyle(0x000000, 0.5).fillRect(x, y, width, 6);
         this.sprintBar.fillStyle(this.sprint.tired ? ALARMED_COLOR : 0xffffff).fillRect(x, y, width * left, 6);
+    }
+
+    // A quick jab: the knife shoots out from the hand and comes back.
+    stab() {
+        const handX = this.x + 10 * this.facing;
+        this.knife.setPosition(handX, this.y + 10).setFlipX(this.facing === LEFT).setVisible(true);
+        this.scene.tweens.add({
+            targets: this.knife,
+            x: handX + 24 * this.facing,
+            duration: 80,
+            yoyo: true,
+            onComplete: () => this.knife.setVisible(false),
+        });
     }
 
     jump() {
