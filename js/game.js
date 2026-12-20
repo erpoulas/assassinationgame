@@ -12,15 +12,19 @@ const DRAWING_SHIFT = 363;
 const restartButton = document.getElementById('restart_game_btn');
 const nextLevelButton = document.getElementById('next_level_btn');
 const touchButtons = document.getElementById('touch');
+const timeText = document.getElementById('time');
+const bestText = document.getElementById('best');
 
 class LevelScene extends Phaser.Scene {
     // Set once when the page loads, so it carries over when the level restarts.
     lossesInARow = 0;
+    bestTimes = new BestTimes();
 
     // Runs first, every time the level starts or restarts.
     init(data) {
         this.levelNumber = data.levelNumber || 0;
         this.isOver = false;
+        this.levelSeconds = 0;
     }
 
     preload() {
@@ -54,6 +58,7 @@ class LevelScene extends Phaser.Scene {
         this.physics.add.overlap(this.player, this.targets, this.touchTarget, null, this);
 
         this.setUpButtons();
+        this.showTimes();
     }
 
     // One walking animation per look, named after the look.
@@ -99,6 +104,7 @@ class LevelScene extends Phaser.Scene {
         }
         const seconds = delta / 1000;
         this.player.update(seconds);
+        this.updateStopwatch(seconds);
         for (const target of this.targets) {
             target.update(seconds, this.player, this.walls);
         }
@@ -106,6 +112,20 @@ class LevelScene extends Phaser.Scene {
         if (spotted || this.player.y > FALL_LIMIT) {
             this.lose();
         }
+    }
+
+    // Starts with the player's first move, so nobody is timed while the page loads.
+    updateStopwatch(seconds) {
+        if (this.player.hasMoved) {
+            this.levelSeconds += seconds;
+            this.showTimes();
+        }
+    }
+
+    showTimes() {
+        const best = this.bestTimes.get(this.levelNumber);
+        timeText.textContent = formatTime(this.levelSeconds);
+        bestText.textContent = best === null ? '--' : formatTime(best);
     }
 
     // Phaser calls this on every frame that the player is touching a target.
@@ -134,8 +154,19 @@ class LevelScene extends Phaser.Scene {
         this.endLevel();
         this.lossesInARow = 0;
         this.showDrawing('youWin');
+        this.finishStopwatch();
         const hasNextLevel = this.levelNumber + 1 < LEVELS.length;
         (hasNextLevel ? nextLevelButton : restartButton).hidden = false;
+    }
+
+    finishStopwatch() {
+        let message = 'Your time: ' + formatTime(this.levelSeconds);
+        if (isFastest(this.levelSeconds, this.bestTimes.get(this.levelNumber))) {
+            this.bestTimes.set(this.levelNumber, this.levelSeconds);
+            message += '\nNew fastest time!';
+        }
+        this.showTimes();
+        this.showMessage(message, GAME_HEIGHT - 120);
     }
 
     lose() {
@@ -145,8 +176,7 @@ class LevelScene extends Phaser.Scene {
         this.showDrawing('playAgain');
         this.lossesInARow++;
         if (deservesInsult(this.lossesInARow)) {
-            this.add.text(GAME_WIDTH / 2, GAME_HEIGHT - 30, 'ur ass kid', { fontSize: '40px', fill: '#fff' })
-                .setOrigin(0.5).setDepth(SIGN_DEPTH);
+            this.showMessage('ur ass kid', GAME_HEIGHT - 30);
         }
         restartButton.hidden = false;
         // The drawing says "Click to play again", so clicking anywhere on the game works too.
@@ -159,6 +189,11 @@ class LevelScene extends Phaser.Scene {
         this.physics.pause();
         this.targets.forEach((target) => target.stop());
         this.player.stop();
+    }
+
+    showMessage(text, y) {
+        this.add.text(GAME_WIDTH / 2, y, text, { fontSize: '40px', fill: '#fff', align: 'center' })
+            .setOrigin(0.5).setDepth(SIGN_DEPTH);
     }
 
     showDrawing(key) {

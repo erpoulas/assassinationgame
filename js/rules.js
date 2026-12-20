@@ -136,3 +136,17 @@ function nextSprint({ used, tired }, wantsToSprint, seconds) {
         sprinting,
     };
 }
+
+// Turns seconds into text like 9.50 or 1:05.20.
+function formatTime(seconds) {
+    // Round first, so 59.999 becomes 1:00.00 and not 60.00
+    const hundredths = Math.round(seconds * 100);
+    const minutes = Math.floor(hundredths / 6000);
+    const rest = ((hundredths % 6000) / 100).toFixed(2);
+    return minutes > 0 ? minutes + ':' + rest.padStart(5, '0') : rest;
+}
+
+// best is null when nobody has finished the level yet.
+function isFastest(seconds, best) {
+    return best === null || seconds < best;
+}

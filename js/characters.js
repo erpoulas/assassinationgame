@@ -64,6 +64,7 @@ class Player extends Character {
         this.speed = 400;
         this.sprintSpeed = 560;
         this.jumpsUsed = 0;
+        this.hasMoved = false; // The stopwatch waits for this
         this.sprint = { used: 0, tired: false, sprinting: false };
         this.sprintBar = scene.add.graphics().setDepth(SIGN_DEPTH);
         this.knife = scene.add.image(0, 0, 'knife').setScale(2).setDepth(SIGN_DEPTH).setVisible(false);
@@ -79,6 +80,7 @@ class Player extends Character {
         }
 
         const { left, right, sprint } = this.controls;
+        this.hasMoved = this.hasMoved || left || right;
         // Holding sprint while standing still shouldn't use any of it up
         this.sprint = nextSprint(this.sprint, sprint && (left || right), seconds);
         const speed = this.sprint.sprinting ? this.sprintSpeed : this.speed;
@@ -125,6 +127,7 @@ class Player extends Character {
         if (this.body.enable && canJump(onGround, this.jumpsUsed)) {
             this.setVelocityY(-jumpSpeed(onGround)); // Up is negative in Phaser
             this.jumpsUsed++;
+            this.hasMoved = true;
         }
     }
 }

@@ -53,6 +53,20 @@ const tests = {
         expectEqual(deservesInsult(4), true);
     },
 
+    'times are shown with hundredths, and minutes only when needed': () => {
+        expectEqual(formatTime(0), '0.00');
+        expectEqual(formatTime(9.5), '9.50');
+        expectEqual(formatTime(65.2), '1:05.20');
+        expectEqual(formatTime(59.999), '1:00.00');
+    },
+
+    'a time is the fastest if it beats the old one or is the first': () => {
+        expectEqual(isFastest(12, null), true);
+        expectEqual(isFastest(12, 13), true);
+        expectEqual(isFastest(13, 13), false);
+        expectEqual(isFastest(14, 13), false);
+    },
+
     'someone sees what is in front of them but not behind': () => {
         expectEqual(canSee({ x: 100, y: 100, facing: RIGHT }, { x: 150, y: 100 }, 200, []), true);
         expectEqual(canSee({ x: 100, y: 100, facing: LEFT }, { x: 150, y: 100 }, 200, []), false);

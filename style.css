@@ -8,9 +8,33 @@ body {
     background: #7669a8; /* Same as the top of the sky picture */
 }
 
+/* Time on the left, title in the middle, best time on the right */
+header {
+    padding: 8px 12px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr; /* Equal sides keep the title centered */
+    gap: 8px;
+    align-items: center;
+    font-size: clamp(14px, 3vh, 24px);
+    font-variant-numeric: tabular-nums; /* Same width digits, so the time doesn't wobble */
+}
+
+header > :first-child {
+    text-align: left;
+}
+
+header > :last-child {
+    text-align: right;
+}
+
+/* On narrow phones the number drops below its label in one piece */
+#time,
+#best {
+    display: inline-block;
+}
+
 h1 {
     margin: 0;
-    padding: 8px;
     font-size: clamp(18px, 4vh, 32px);
 }
 
