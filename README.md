@@ -14,6 +14,7 @@ The level, the characters and the hand-drawn "YOU WIN" are from camp. Since then
 
 - Added vision cones, a warning before you are caught, and a knife
 - Brought back sprinting, which had only made it into one of our test versions
+- Added a stopwatch that remembers your fastest time
 - Added touch controls and made the game fit any screen
 - Fixed the bugs, including one that kept adding collision checks and slowed the game down the longer you played
 - Split one long file into small classes, with tests for the game rules
@@ -32,6 +33,7 @@ The level, the characters and the hand-drawn "YOU WIN" are from camp. Since then
 - Walls and floors block their view. Police see farther than everyone else.
 - Sprinting wears you out, so watch the bar over your head.
 - Don't fall off the buildings.
+- The stopwatch starts on your first move. Your fastest win is saved in your browser, so try to beat it.
 
 ## Run it
 
@@ -53,6 +55,7 @@ It is plain HTML and JavaScript with [Phaser 3](https://phaser.io), a 2D game li
 |---|---|
 | `js/rules.js` | The rules: who sees what, what counts as a kill, jumping and sprinting. Doesn't use Phaser, so it can be tested on its own |
 | `js/levels.js` | Where the platforms and people are |
+| `js/best-times.js` | Remembers your fastest time |
 | `js/controls.js` | Turns the keyboard and touch buttons into one set of controls |
 | `js/characters.js` | The player and the people to sneak up on |
 | `js/game.js` | Builds the level and handles winning and losing |
