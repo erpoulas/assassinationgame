@@ -175,6 +175,9 @@ const game = new Phaser.Game({
         mode: Phaser.Scale.FIT,
         autoCenter: Phaser.Scale.CENTER_BOTH,
     },
+    // Keeps pixel art sharp. Without it Phaser blends neighbouring pictures in texture.png
+    // together, which drew faint lines above people's heads.
+    pixelArt: true,
     physics: { default: 'arcade' },
     scene: LevelScene,
 });
