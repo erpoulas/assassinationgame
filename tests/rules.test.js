@@ -18,6 +18,11 @@ const tests = {
         expectEqual(contactResult({ x: 120, facing: LEFT }, { x: 100, facing: RIGHT }), 'caught');
     },
 
+    'bumping into someone back to back does nothing': () => {
+        expectEqual(contactResult({ x: 100, facing: LEFT }, { x: 120, facing: RIGHT }), 'nothing');
+        expectEqual(contactResult({ x: 120, facing: RIGHT }, { x: 100, facing: LEFT }), 'nothing');
+    },
+
     'being in front of someone walking the same way is a miss': () => {
         expectEqual(contactResult({ x: 120, facing: RIGHT }, { x: 100, facing: RIGHT }), 'miss');
         expectEqual(contactResult({ x: 100, facing: LEFT }, { x: 120, facing: LEFT }), 'miss');
@@ -41,6 +46,54 @@ const tests = {
 
     'the jump off the ground is stronger than the one in the air': () =>
         expectEqual(jumpSpeed(true) > jumpSpeed(false), true),
+
+    'someone sees what is in front of them but not behind': () => {
+        expectEqual(canSee({ x: 100, y: 100, facing: RIGHT }, { x: 150, y: 100 }, 200, []), true);
+        expectEqual(canSee({ x: 100, y: 100, facing: LEFT }, { x: 150, y: 100 }, 200, []), false);
+        expectEqual(canSee({ x: 100, y: 100, facing: LEFT }, { x: 50, y: 100 }, 200, []), true);
+    },
+
+    'nobody sees past their range or far above their eyes': () => {
+        expectEqual(canSee({ x: 100, y: 100, facing: RIGHT }, { x: 301, y: 100 }, 200, []), false);
+        expectEqual(canSee({ x: 100, y: 100, facing: RIGHT }, { x: 150, y: 20 }, 200, []), false);
+    },
+
+    'walls block the view, unless they are behind the player': () => {
+        const eyes = { x: 100, y: 100, facing: RIGHT };
+        const wall = { left: 120, right: 130, top: 0, bottom: 200 };
+        expectEqual(canSee(eyes, { x: 150, y: 100 }, 200, [wall]), false);
+        expectEqual(canSee(eyes, { x: 115, y: 100 }, 200, [wall]), true);
+    },
+
+    'the drawn view stops at a wall': () => {
+        const wall = { left: 150, right: 160, top: -500, bottom: 500 };
+        const outline = viewOutline({ x: 100, y: 100, facing: RIGHT }, 200, [wall]);
+        expectEqual(Math.round(Math.max(...outline.map((point) => point.x))), 150);
+    },
+
+    'being seen for long enough gets you spotted, but a glimpse does not': () => {
+        expectEqual(nextAlert(0, true, ALERT_SECONDS / 2) < 1, true);
+        expectEqual(nextAlert(0.5, true, ALERT_SECONDS), 1);
+    },
+
+    'people calm down once they cannot see you': () => {
+        expectEqual(nextAlert(0.5, false, 0.1) < 0.5, true);
+        expectEqual(nextAlert(0.1, false, 10), 0);
+    },
+
+    'sprinting tires you out and you must fully recover': () => {
+        const worn = nextSprint({ used: 0, tired: false }, true, SPRINT_SECONDS);
+        expectEqual(worn.tired, true);
+        const resting = nextSprint(worn, true, 0.1);
+        expectEqual(resting.tired, true);
+        expectEqual(resting.used < worn.used, true);
+        expectEqual(nextSprint(resting, false, SPRINT_SECONDS).tired, false);
+    },
+
+    'sprinting only uses energy while you sprint': () => {
+        expectEqual(nextSprint({ used: 0, tired: false }, true, 0.5).used, 0.5);
+        expectEqual(nextSprint({ used: 0, tired: false }, false, 0.5).used, 0);
+    },
 };
 
 let failures = 0;
