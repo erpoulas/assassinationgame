@@ -20,6 +20,10 @@ class LevelScene extends Phaser.Scene {
     }
 
     preload() {
+        // Without this, a picture that fails to download leaves a black screen and no explanation.
+        this.load.on('loaderror', () => {
+            document.querySelector('h1').textContent = 'The game did not load fully. Please refresh the page.';
+        });
         this.load.image('sky', 'assets/background.png');
         this.load.image('platform', 'assets/platform.png');
         this.load.image('level1', 'assets/level1.png');
