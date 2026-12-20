@@ -2,6 +2,8 @@
 
 A small 2D stealth platformer that runs in the browser. You are a hooded assassin on the rooftops: sneak up behind all five people without being seen.
 
+**[Play it here](https://erpoulas.github.io/assassinationgame/)**, on a computer or a phone held sideways.
+
 ![The rooftop level, with the assassin on the left and five people looking around](docs/screenshot.png)
 
 ## The story
