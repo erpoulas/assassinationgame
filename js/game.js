@@ -11,6 +11,7 @@ const DRAWING_SHIFT = 363;
 
 const restartButton = document.getElementById('restart_game_btn');
 const nextLevelButton = document.getElementById('next_level_btn');
+const touchButtons = document.getElementById('touch');
 
 class LevelScene extends Phaser.Scene {
     // Runs first, every time the level starts or restarts.
@@ -79,6 +80,7 @@ class LevelScene extends Phaser.Scene {
     setUpButtons() {
         restartButton.hidden = true;
         nextLevelButton.hidden = true;
+        touchButtons.hidden = false; // Only touchscreens show these, see style.css
         restartButton.onclick = () => this.startLevel(this.levelNumber);
         nextLevelButton.onclick = () => this.startLevel(this.levelNumber + 1);
     }
@@ -146,6 +148,7 @@ class LevelScene extends Phaser.Scene {
 
     endLevel() {
         this.isOver = true;
+        touchButtons.hidden = true; // Makes room for the restart button
         this.physics.pause();
         this.targets.forEach((target) => target.stop());
         this.player.stop();

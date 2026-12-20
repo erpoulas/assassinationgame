@@ -9,8 +9,20 @@
 </head>
 <body>
     <h1>KILL EVERYONE!</h1>
+    <p id="turn">Turn your phone sideways for a bigger game.</p>
     <div id="game"></div>
     <div id="buttons">
+        <!-- Only shown on touchscreens -->
+        <div id="touch">
+            <div>
+                <button id="touch_left" aria-label="Walk left">&larr;</button>
+                <button id="touch_right" aria-label="Walk right">&rarr;</button>
+            </div>
+            <div>
+                <button id="touch_sprint">RUN</button>
+                <button id="touch_jump">JUMP</button>
+            </div>
+        </div>
         <button id="restart_game_btn" hidden>RESTART!</button>
         <button id="next_level_btn" hidden>NEXT LEVEL!</button>
     </div>
@@ -18,6 +30,7 @@
     <!-- Order matters: each file uses the ones above it. -->
     <script src="js/rules.js"></script>
     <script src="js/levels.js"></script>
+    <script src="js/controls.js"></script>
     <script src="js/characters.js"></script>
     <script src="js/game.js"></script>
 </body>

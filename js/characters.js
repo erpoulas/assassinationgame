@@ -56,7 +56,7 @@ class Character extends Phaser.Physics.Arcade.Sprite {
     }
 }
 
-// The assassin. Reads the keyboard and keeps track of its own jumps.
+// The assassin. Follows the controls and keeps track of its own jumps and sprint.
 class Player extends Character {
     constructor(scene, x, y) {
         super(scene, x, y, 'player');
@@ -68,9 +68,7 @@ class Player extends Character {
         this.sprintBar = scene.add.graphics().setDepth(SIGN_DEPTH);
         this.knife = scene.add.image(0, 0, 'knife').setScale(2).setDepth(SIGN_DEPTH).setVisible(false);
 
-        this.arrows = scene.input.keyboard.createCursorKeys();
-        this.letters = scene.input.keyboard.addKeys('A, D');
-        this.arrows.space.on('down', this.jump, this);
+        this.controls = new Controls(scene, () => this.jump());
     }
 
     update(seconds) {
@@ -80,10 +78,9 @@ class Player extends Character {
             this.jumpsUsed = 0;
         }
 
-        const left = this.arrows.left.isDown || this.letters.A.isDown;
-        const right = this.arrows.right.isDown || this.letters.D.isDown;
-        // Standing still with Shift held shouldn't use up any sprint
-        this.sprint = nextSprint(this.sprint, this.arrows.shift.isDown && (left || right), seconds);
+        const { left, right, sprint } = this.controls;
+        // Holding sprint while standing still shouldn't use any of it up
+        this.sprint = nextSprint(this.sprint, sprint && (left || right), seconds);
         const speed = this.sprint.sprinting ? this.sprintSpeed : this.speed;
 
         if (left) {
