@@ -6,7 +6,7 @@ A small 2D stealth platformer that runs in the browser. You are a hooded assassi
 
 ## The story
 
-This is one of the first things I ever made. I built it with a team at the UT Austin game development camp in July 2022, when I was in high school. We had about four days. I always thought it was a cute idea, so I recently revisited it to iron out some of the bugs and make it playable for anyone again.
+This is one of the first things I ever made. I built it with a team at the University of Texas at Austin game development camp in July 2022, when I was in high school. We had about four days. I always thought it was a cute idea, so I recently revisited it to iron out some of the bugs and make it playable for anyone again.
 
 The level, the characters and the hand-drawn "YOU WIN" are from camp. Since then I have:
 
